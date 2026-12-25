@@ -1,0 +1,35 @@
+{
+ "perfiles": [
+  {
+   "id": "mitre-jls-guarda",
+   "linea": "Mitre",
+   "cabecera": "J.L. Suárez",
+   "rol": "Guarda",
+   "archivo": "mitre-jls-guarda.json",
+   "version": "2026-04",
+   "vigencia": "Abril 2026",
+   "legacy": true
+  },
+  {
+   "id": "mitre-jls-conductor",
+   "linea": "Mitre",
+   "cabecera": "J.L. Suárez",
+   "rol": "Conductor",
+   "pronto": true
+  },
+  {
+   "id": "mitre-victoria-guarda",
+   "linea": "Mitre",
+   "cabecera": "Victoria",
+   "rol": "Guarda",
+   "pronto": true
+  },
+  {
+   "id": "mitre-victoria-conductor",
+   "linea": "Mitre",
+   "cabecera": "Victoria",
+   "rol": "Conductor",
+   "pronto": true
+  }
+ ]
+}
