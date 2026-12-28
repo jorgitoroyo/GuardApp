@@ -43,6 +43,7 @@ td.t{font-weight:700}
 .sub{display:block;font-size:.68rem;color:var(--mu);text-decoration:line-through}
 .dem{color:var(--dm);font-weight:700}
 tr.prox td{background:var(--ac2)}
+a.tr{color:var(--ac);text-decoration:underline;cursor:pointer}.est{display:flex;justify-content:space-between;padding:9px 4px;border-bottom:1px solid var(--ln);font-variant-numeric:tabular-nums}.est.ext{font-weight:700}.est.prox{background:var(--ac2)}
 tr.sup td.t,tr.sup td{text-decoration:line-through;color:var(--mu)}
 tr.nt td{color:var(--mu);font-style:italic;font-size:.85rem}
 tr.ev td{font-size:.8rem;padding:2px 4px 8px;border:0}
@@ -81,6 +82,7 @@ select,input[type=number],input[type=date],input[type=text],textarea{width:100%;
 </div>
 
 <div class="sheet hidden" id="shPerfil"><div><h3 id="pTit"></h3><div id="pOpc"></div></div></div>
+<div class="sheet hidden" id="shIt"><div><h3 id="itT"></h3><div id="itB"></div><button class="s" id="itNo" style="width:100%;margin-top:14px">Cerrar</button></div></div>
 <div class="sheet hidden" id="shReg"><div>
  <h3 id="regT"></h3>
  <div id="fTren"><label>Tren</label><select id="rTren"></select></div>
@@ -271,13 +273,13 @@ function render(){
       '<div class="hor">⏰ '+dat.ent+' → '+dat.sal+'</div><div class="sc"><table><tr><th>Tren</th><th>D</th><th>Sale</th><th>H</th><th>Llega</th></tr>';
     dat.serv.forEach((s,i)=>{
       if(!s.tren){h+='<tr class="nt"><td colspan="5">📝 '+esc(s.nota)+'</td></tr>';return}
-      const m=dem[i], es=sup.includes(s.tren);
+      const m=dem[i], es=sup.includes(s.tren);DEM[s.tren]=m;
       const c=x=>m&&!es?'<span class="dem">'+fmt(toMin(x)+m)+'</span><span class="sub">'+x+'</span>':x;
-      h+='<tr class="'+(es?'sup':i===prox?'prox':'')+'"><td class="t">'+esc(s.tren)+'</td><td>'+esc(s.D)+'</td><td>'+c(s.h)+'</td><td>'+esc(s.H)+'</td><td>'+c(s.hd)+'</td></tr>';
+      h+='<tr class="'+(es?'sup':i===prox?'prox':'')+'"><td class="t"><a class="tr" data-t="'+esc(s.tren)+'">'+esc(s.tren)+'</a></td><td>'+esc(s.D)+'</td><td>'+c(s.h)+'</td><td>'+esc(s.H)+'</td><td>'+c(s.hd)+'</td></tr>';
       const mine=evs.filter(e=>e.tren===s.tren&&e.tipo!=='cambio');
       if(mine.length)h+='<tr class="ev"><td colspan="5">'+mine.map(e=>e.tipo==='demora'?'<span class="tag d">+'+e.min+' min</span>'+esc(e.texto):e.tipo==='suprimido'?'<span class="tag sp">Cancelado</span>'+esc(e.texto):'<span class="tag n">Novedad</span>'+esc(e.texto)).join(' ')+'</td></tr>';
     });
-    h+='</table></div>';
+    h+='</table></div><div class="mu" style="margin-top:8px">Tocá el número de tren para ver las estaciones y los horarios.</div>';
   }
   if(dg.cam)h+='<div class="mu" style="margin-top:8px">Cambio: '+(dg.cam.diag?'diagrama '+dg.cam.diag:'franco')+(dg.cam.texto?' · '+esc(dg.cam.texto):'')+'</div>';
   $('#dia').innerHTML=h;
@@ -400,9 +402,27 @@ $('#bHis').onclick=()=>{$('#hisBody').textContent=historialTxt()||'Todavía no c
 $('#hisNo').onclick=()=>$('#shHis').classList.add('hidden');
 $('#hisCopy').onclick=()=>{const t=historialTxt();if(t)copiar('Mis Diagramas · Historial de novedades\n\n'+t,$('#hisMsg'),'Copiado. Pegalo en una nota o un mensaje.');else $('#hisMsg').textContent='No hay nada para copiar.'};
 $('#hisShare').onclick=()=>{const t=historialTxt();if(t)compartir({title:'Historial de novedades',text:'Mis Diagramas · Historial de novedades\n\n'+t},$('#hisMsg'),'Copiado. Pegalo en una nota o un mensaje.');else $('#hisMsg').textContent='No hay nada para compartir.'};
-['shFb','shInst','shHis'].forEach(i=>$('#'+i).addEventListener('click',e=>{if(e.target.id===i)e.target.classList.add('hidden')}));
+['shFb','shInst','shHis','shIt'].forEach(i=>$('#'+i).addEventListener('click',e=>{if(e.target.id===i)e.target.classList.add('hidden')}));
 if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('#bInst').classList.add('hidden');
 $('#iExp').onclick=()=>{const b=new Blob([JSON.stringify(DB)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(PERFIL&&PERFIL.archivo)||'diagramas.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+let DEM={}, ITIN={};
+async function cargarIt(){
+  const f=PERFIL&&PERFIL.itinerarios&&cfg&&PERFIL.itinerarios[cfg.red];
+  if(!f)return null;
+  if(ITIN[f]===undefined){try{ITIN[f]=await (await fetch('data/'+f)).json()}catch(e){ITIN[f]=null}}
+  return ITIN[f];
+}
+async function abrirIt(t){
+  const n=String(t).replace(/\D/g,''), td=tipoDia(fecha), m=DEM[t]||0;
+  $('#itT').textContent='Tren '+t;$('#itB').innerHTML='<div class="mu">Cargando…</div>';$('#shIt').classList.remove('hidden');
+  const it=await cargarIt(), r=it&&it.dias[td]&&it.dias[td][n];
+  if(!r){$('#itB').innerHTML='<div class="mu">No hay itinerario cargado para este tren ('+TD[td]+').</div>';return}
+  const ahora=new Date().getHours()*60+new Date().getMinutes(), prox=key(new Date())===key(fecha)?r.findIndex(p=>toMin(p[1])+m>=ahora):-1;
+  $('#itT').textContent='Tren '+t+' · '+r[0][0]+' → '+r[r.length-1][0];
+  $('#itB').innerHTML=(m?'<div class="mu" style="margin-bottom:6px">Con demora de +'+m+' min</div>':'')+r.map((p,i)=>'<div class="est'+(i===prox?' prox':'')+(i===0||i===r.length-1?' ext':'')+'"><span>'+esc(p[0])+'</span><b>'+(m?'<span class="dem">'+fmt(toMin(p[1])+m)+'</span>':p[1])+'</b></div>').join('')+'<div class="mu" style="margin-top:8px">Cuadro horario vigente desde el '+esc(it.vigencia)+'.</div>';
+}
+$('#dia').onclick=e=>{const a=e.target.closest('a.tr');if(a)abrirIt(a.dataset.t)};
+$('#itNo').onclick=()=>$('#shIt').classList.add('hidden');
 async function cargarPerfil(p){
   PERFIL=p;ls.set('gd_perfil',{id:p.id});
   $('#dia').innerHTML='<div class="mu">Cargando…</div>';$('#novs').innerHTML='';
@@ -413,6 +433,7 @@ async function cargarPerfil(p){
   cfg=g('cfg');log=g('log')||[];
   $('#perfilTxt').textContent=p.linea+' · '+p.cabecera+' · '+p.rol;
   $('#vigTxt').textContent=p.vigencia?'Diagramas vigentes: '+p.vigencia:'';
+  Object.values(p.itinerarios||{}).forEach(f=>fetch('data/'+f).catch(()=>{}));
   if(cfg&&!DB[cfg.red])cfg=null;
   if(cfg)revisarCfg();else abrirCfg();
 }
@@ -432,7 +453,7 @@ function elegirPerfil(){
 }
 $('#bPerfil').onclick=e=>{e.preventDefault();elegirPerfil()};
 async function iniciar(){
-  try{CAT=await (await fetch('data/catalogo.json')).json()}catch(e){$('#dia').innerHTML='<div class="franco d">Sin conexión. Abrí la app una vez con internet para descargar los diagramas.</div>';return}
+  try{CAT=await (await fetch('data/catalogo.json')).json()}catch(e){$('#dia').innerHTML=location.protocol==='file:'?'<div class="franco d" style="font-size:1rem">Abriste el archivo con doble clic y el navegador no deja leer los diagramas así.<br><br>Probala desde GitHub Pages, o en tu PC con un servidor local (mirá las instrucciones).</div>':'<div class="franco d">Sin conexión. Abrí la app una vez con internet para descargar los diagramas.</div>';return}
   const p=PERFIL&&CAT.perfiles.find(x=>x.id===PERFIL.id&&!x.pronto);
   if(p)cargarPerfil(p);else elegirPerfil();
 }
