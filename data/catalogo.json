@@ -8,14 +8,20 @@
    "archivo": "mitre-jls-guarda.json",
    "version": "2026-04",
    "vigencia": "Abril 2026",
-   "legacy": true
+   "legacy": true,
+   "itinerarios": {
+    "electrico": "itin-mitre-electrico.json"
+   }
   },
   {
    "id": "mitre-jls-conductor",
    "linea": "Mitre",
    "cabecera": "J.L. Suárez",
    "rol": "Conductor",
-   "pronto": true
+   "pronto": true,
+   "itinerarios": {
+    "electrico": "itin-mitre-electrico.json"
+   }
   },
   {
    "id": "mitre-victoria-guarda",
