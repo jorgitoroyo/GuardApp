@@ -43,6 +43,7 @@ td.t{font-weight:700}
 .sub{display:block;font-size:.68rem;color:var(--mu);text-decoration:line-through}
 .dem{color:var(--dm);font-weight:700}
 tr.prox td{background:var(--ac2)}
+tr.pas td{background:rgba(0,0,0,.06)}tr.pas a.tr{color:var(--tx)}.pj{display:inline-block;background:#000;color:#fff;border:1px solid #475569;border-radius:6px;padding:0 6px;margin-right:5px;font-size:.75rem;font-weight:700}.tag.g{background:var(--gnbg);color:var(--gn)}
 a.tr{color:var(--ac);text-decoration:underline;cursor:pointer}.est{display:flex;justify-content:space-between;padding:9px 4px;border-bottom:1px solid var(--ln);font-variant-numeric:tabular-nums}.est.ext{font-weight:700}.est.prox{background:var(--ac2)}
 tr.sup td.t,tr.sup td{text-decoration:line-through;color:var(--mu)}
 tr.nt td{color:var(--mu);font-style:italic;font-size:.85rem}
@@ -52,6 +53,7 @@ tr.ev td{font-size:.8rem;padding:2px 4px 8px;border:0}
 h3{margin:0 0 8px;font-size:1rem}
 .nov{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--ln);font-size:.9rem}
 .nov>div{flex:1}.nov small{color:var(--mu)}
+.sheet#shInst,.sheet#shFb,.sheet#shHis,.sheet#shIt{z-index:30}
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
 .sheet>div{background:var(--card);width:100%;max-width:560px;max-height:92%;overflow:auto;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
 .hidden{display:none!important}
@@ -65,7 +67,6 @@ select,input[type=number],input[type=date],input[type=text],textarea{width:100%;
 <body>
 <div class="w">
  <div class="top"><h1>🚆 Mis Diagramas</h1><button class="s" id="bCfg">⚙️ Ajustes</button></div>
- <button id="bInst" style="width:100%;margin-bottom:12px">📲 Instalar la app en el celular</button>
  <div class="mu" style="margin:-4px 0 12px"><b id="perfilTxt"></b> · <a href="#" id="bPerfil" style="color:var(--ac)">cambiar</a><div id="vigTxt"></div></div>
  <div class="card">
   <div class="nav"><button class="s" id="bPrev">‹</button><div class="f" id="fecha"></div><button class="s" id="bNext">›</button></div>
@@ -73,8 +74,9 @@ select,input[type=number],input[type=date],input[type=text],textarea{width:100%;
  </div>
  <div class="card" id="dia"></div>
  <div class="card"><h3>➕ Registrar</h3>
-  <div class="row"><button id="aDem">⏱ Demora</button><button id="aCam">🔁 Cambio de servicio</button></div>
-  <div class="row" style="margin-top:8px"><button class="s" id="aSup">🚫 Tren cancelado</button><button class="s" id="aNov">📝 Novedad</button></div>
+  <div class="row"><button id="aDem">⏱ Demora</button><button id="aRec">✅ Recuperó demora</button></div>
+  <div class="row" style="margin-top:8px"><button id="aCam">🔁 Cambio de servicio</button><button class="s" id="aSup">🚫 Tren cancelado</button></div>
+  <div class="row" style="margin-top:8px"><button class="s" id="aNov">📝 Novedad</button></div>
  </div>
  <div class="card" id="novs"></div>
  <div class="card"><div class="row"><button class="s" id="bHis">📋 Historial</button><button class="s" id="bFb">💬 Sugerencias / fallos</button></div></div>
@@ -87,6 +89,7 @@ select,input[type=number],input[type=date],input[type=text],textarea{width:100%;
  <h3 id="regT"></h3>
  <div id="fTren"><label>Tren</label><select id="rTren"></select></div>
  <div id="fMin"><label>Minutos de demora</label><input type="number" id="rMin" min="1" inputmode="numeric" placeholder="Ej: 15"><div class="ck"><input type="checkbox" id="rArr" checked><span>Arrastra a los trenes siguientes</span></div></div>
+ <div id="fEst"><label id="lEst">¿En qué estación?</label><select id="rEst"></select></div>
  <div id="fDiag"><label>Pasás a hacer el diagrama</label><select id="rDiag"></select></div>
  <label id="lTxt">Detalle (opcional)</label><textarea id="rTxt" rows="2" placeholder="Motivo, lugar, etc."></textarea>
  <div class="row" style="margin-top:14px"><button class="s" id="rNo">Cancelar</button><button id="rOk">Guardar</button></div>
@@ -101,9 +104,10 @@ select,input[type=number],input[type=date],input[type=text],textarea{width:100%;
 </div></div>
 <div class="sheet hidden" id="shInst"><div>
  <h3>📲 Instalar en el celular</h3>
- <p><b>Android (Chrome):</b><br>1. Abrí esta página en <b>Chrome</b> (si la abriste desde WhatsApp u otra app, tocá ⋮ y «Abrir en Chrome»).<br>2. Tocá los tres puntitos ⋮ arriba a la derecha.<br>3. Tocá «Agregar a pantalla de inicio» (o «Instalar app»).<br>4. Confirmá con «Agregar».</p>
+ <div id="inPasos"><p><b>Android (Chrome):</b><br>1. Abrí esta página en <b>Chrome</b> (si la abriste desde WhatsApp u otra app, tocá ⋮ y «Abrir en Chrome»).<br>2. Tocá los tres puntitos ⋮ arriba a la derecha.<br>3. Tocá «Agregar a pantalla de inicio» (o «Instalar app»).<br>4. Confirmá con «Agregar».</p>
  <p><b>iPhone (Safari):</b><br>Tocá el botón Compartir y después «Agregar a inicio».</p>
  <div class="mu">Después vas a tener el ícono en el celular, como cualquier otra app.</div>
+ </div>
  <div class="row" style="margin-top:14px"><button class="s" id="inCopy">🔗 Copiar link</button><button class="s" id="inShare">📤 Compartir</button></div>
  <div class="mu" id="inMsg" style="margin-top:6px"></div>
  <button class="s" id="inNo" style="width:100%;margin-top:10px">Listo</button>
@@ -127,75 +131,16 @@ select,input[type=number],input[type=date],input[type=text],textarea{width:100%;
  </div>
  <div class="row" style="margin-top:14px"><button class="s" id="cNo">Cerrar</button><button id="cOk">Guardar</button></div>
  <hr style="border:0;border-top:1px solid var(--ln);margin:18px 0">
- <h3>📥 Cargar diagramas nuevos (.xlsx)</h3>
- <div class="mu">Para cuando cambie la vigencia. Necesita internet solo en ese momento.</div>
- <label>Este archivo es de</label><select id="iRed"><option value="electrico">Eléctrico</option><option value="diesel">Diésel</option></select>
- <input type="file" id="iFile" accept=".xlsx" style="margin-top:8px">
- <div class="mu" id="iMsg" style="margin-top:6px"></div>
- <button class="s" id="iExp" style="margin-top:10px;width:100%">⬇️ Descargar diagramas (.json) para publicar</button>
- <button class="s" id="iReset" style="margin-top:10px;width:100%">Volver a los diagramas originales</button>
+ <h3>📲 Instalar la app</h3>
+ <button id="bInst" style="width:100%">📲 Instalar la app en el celular</button>
+ <hr style="border:0;border-top:1px solid var(--ln);margin:18px 0">
+ <h3>📊 Diagramas en Excel</h3>
+ <div class="mu" style="margin-bottom:8px">Descargá los diagramas originales para consultarlos o imprimirlos.</div>
+ <div id="xlsxDl"></div>
 </div></div>
 
 <script>
 // Lector de diagramas de guardas (xlsx -> JSON). Funciona en navegador y en node.
-function parseGuardas(XLSX, buf){
-  const wb = XLSX.read(buf,{type:'array',cellDates:true});
-  const ws = wb.Sheets[wb.SheetNames[0]];
-  const rng = XLSX.utils.decode_range(ws['!ref']);
-  const get=(r,c)=>{const x=ws[XLSX.utils.encode_cell({r:r-1,c:c-1})];return x?x.v:undefined;};
-  const hm=v=>{
-    if(v==null||v==='')return null;
-    if(v instanceof Date){return String(v.getUTCHours()).padStart(2,'0')+':'+String(v.getUTCMinutes()).padStart(2,'0');}
-    if(typeof v==='number'&&v>=0&&v<1.5){const m=Math.round(v*1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
-    if(typeof v==='string'&&/^\d{1,2}:\d{2}/.test(v.trim()))return v.trim().slice(0,5).padStart(5,'0');
-    return null;
-  };
-  const txt=v=>typeof v==='string'?v.trim():'';
-  const TITULOS=/^(LUNES A VIERNES.*|S[AÁ]BADOS?( H[AÁ]BILES)?|DOMINGOS( Y FERIADOS)?|JORNADAS? .*|SERVICIOS? .*|FIJOS|DESCANSO\/FRANCO|VIGENCIA.*|TREN|D|H|HORA|SERVICIO)$/i;
-  const heads=[];
-  for(let r=1;r<=rng.e.r+1;r++) if(get(r,2)==='TREN'&&get(r,3)==='D') heads.push(r-1);
-  // etiquetas de grupo (columna A)
-  const grupos=[];
-  for(let r=1;r<=rng.e.r+1;r++){const a=txt(get(r,1));const m=a.match(/^(FIJOS|ROTATIVOS)\s+(\d+)\s*-\s*(\d+)/i);
-    if(m)grupos.push({tipo:m[1].toUpperCase()==='FIJOS'?'fijo':'rotativo',desde:+m[2],hasta:+m[3],fila:r});}
-  const cols=[['lv',2],['sab',8],['dom',14]];
-  const out={};
-  heads.forEach((h,i)=>{
-    const fin=(heads[i+1]||rng.e.r+4)-3;
-    let id=get(h,1); let etiqueta='';
-    if(typeof id!=='number'){etiqueta=txt(id);id=get(h,5);}
-    if(typeof id!=='number'||id>=1000){return;}
-    const d={etiqueta};
-    cols.forEach(([k,c0])=>{
-      const ent=hm(get(h,c0)), sal=hm(get(h,c0+4));
-      const serv=[]; let franco=false, nota=null, ultimaFila=-9;
-      for(let r=h+2;r<=fin;r++){
-        if(get(r,2)==='NOTA')break;
-        const tren=get(r,c0);
-        const D=txt(get(r,c0+1)),H=txt(get(r,c0+3));
-        const t1=hm(get(r,c0+2)),t2=hm(get(r,c0+4));
-        if(tren!=null&&tren!==''&&(typeof tren==='number'||/^[A-Z]*\d+$/i.test(String(tren).trim()))){
-          serv.push({tren:String(typeof tren==='number'?Math.round(tren):tren).trim(),D,h:t1,H,hd:t2});nota=null;
-        } else {
-          const ts=[get(r,c0),get(r,c0+1),get(r,c0+2),get(r,c0+3),get(r,c0+4)].filter(v=>typeof v==='string').map(s=>s.trim()).filter(s=>s&&!TITULOS.test(s));
-          if(!ts.length)continue;
-          const s=ts.join(' ');
-          if(/^FRANCO$/i.test(s)){franco=true;continue;}
-          if(nota&&r-ultimaFila===1){nota.nota+=' '+s;}
-          else{nota={nota:s};serv.push(nota);}
-          ultimaFila=r;
-        }
-      }
-      d[k]={ent,sal,franco:franco||(!ent&&!serv.length),serv};
-    });
-    out[id]=d;
-  });
-  // grupos que realmente contienen diagramas
-  const g=grupos.map(x=>({tipo:x.tipo,desde:x.desde,hasta:x.hasta})).filter(x=>Object.keys(out).some(k=>k>=x.desde&&k<=x.hasta));
-  return {grupos:g,diagramas:out};
-}
-
-
 let DEFAULT=null;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -241,13 +186,28 @@ function diagramaPara(d){
   }
   return {num,origen:'rotativo',rango:cfg.rango};
 }
+function paradasDe(t){
+  const f=PERFIL&&PERFIL.itinerarios&&cfg&&PERFIL.itinerarios[cfg.red], it=f&&ITIN[f], d=it&&it.dias[tipoDia(fecha)];
+  return (d&&d[String(t).replace(/\D/g,'')])||null;
+}
+const estTxt=e=>e.est==='*fin'?'al llegar':e.est?(e.tipo==='recupero'?'en ':'desde ')+e.est:'';
+// Demora y recupero valen desde la estación elegida hacia adelante; lo que viene de servicios anteriores arrastra desde la cabecera.
 function demorasPorServicio(serv,evs){
-  const dem=evs.filter(e=>e.tipo==='demora');
-  return serv.map((s,i)=>{
-    let best=null,bi=-1;
-    dem.forEach(e=>{const j=serv.findIndex(x=>x.tren&&x.tren===e.tren);
-      if(j>=0&&j<=i&&(j===i||e.arrastra)&&j>=bi){best=e;bi=j}});
-    return best?best.min:0;});
+  let c=0;
+  return serv.map(s=>{
+    if(!s.tren)return {ds:0,de:0,arr:[0,0]};
+    const par=paradasDe(s.tren), names=par?par.map(x=>x[0]):null, n=par?par.length:2;
+    const mine=evs.filter(e=>e.tren===s.tren&&(e.tipo==='demora'||e.tipo==='recupero')).sort((a,b)=>a.id-b.id);
+    const arr=Array(n).fill(c);
+    mine.forEach(e=>{
+      let k=e.est==='*fin'?n-1:(e.est&&names?names.indexOf(e.est):-1);
+      if(k<0)k=(e.tipo==='recupero'||e.est==='*fin')?n-1:0;
+      for(let i=k;i<n;i++)arr[i]=e.tipo==='demora'?e.min:Math.max(0,arr[i]-e.min);
+    });
+    const dm=mine.filter(e=>e.tipo==='demora'), ult=dm[dm.length-1];
+    if(!ult||ult.arrastra)c=arr[n-1];
+    return {ds:arr[0],de:arr[n-1],arr};
+  });
 }
 function render(){
   if(!cfg)return;
@@ -268,24 +228,25 @@ function render(){
     const dem=demorasPorServicio(dat.serv,evs), sup=evs.filter(e=>e.tipo==='suprimido').map(e=>e.tren);
     const hoy=key(new Date())===k, ahora=new Date().getHours()*60+new Date().getMinutes();
     let prox=-1;
-    if(hoy)prox=dat.serv.findIndex((s,i)=>s.tren&&!sup.includes(s.tren)&&toMin(s.hd)+dem[i]>=ahora);
+    if(hoy)prox=dat.serv.findIndex((s,i)=>s.tren&&!sup.includes(s.tren)&&toMin(s.hd)+dem[i].de>=ahora);
     h=badges+'<div class="num">'+dg.num+(tipoDiag(red(),dg.num).t==='orden'?' <span class="mu" style="font-size:.9rem">Orden '+esc(ordNombre(dia))+'</span>':'')+'</div>'+
       '<div class="hor">⏰ '+dat.ent+' → '+dat.sal+'</div><div class="sc"><table><tr><th>Tren</th><th>D</th><th>Sale</th><th>H</th><th>Llega</th></tr>';
     dat.serv.forEach((s,i)=>{
       if(!s.tren){h+='<tr class="nt"><td colspan="5">📝 '+esc(s.nota)+'</td></tr>';return}
-      const m=dem[i], es=sup.includes(s.tren);DEM[s.tren]=m;
-      const c=x=>m&&!es?'<span class="dem">'+fmt(toMin(x)+m)+'</span><span class="sub">'+x+'</span>':x;
-      h+='<tr class="'+(es?'sup':i===prox?'prox':'')+'"><td class="t"><a class="tr" data-t="'+esc(s.tren)+'">'+esc(s.tren)+'</a></td><td>'+esc(s.D)+'</td><td>'+c(s.h)+'</td><td>'+esc(s.H)+'</td><td>'+c(s.hd)+'</td></tr>';
+      const mm=dem[i], es=sup.includes(s.tren), pas=/^P/i.test(s.tren);DEM[s.tren]=mm;
+      const c=(x,m)=>m&&!es?'<span class="dem">'+fmt(toMin(x)+m)+'</span><span class="sub">'+x+'</span>':x;
+      h+='<tr class="'+(es?'sup':i===prox?'prox':pas?'pas':'')+'"><td class="t">'+(pas?'<span class="pj">P</span>':'')+'<a class="tr" data-t="'+esc(s.tren)+'">'+esc(s.tren.replace(/^P/i,''))+'</a></td><td>'+esc(s.D)+'</td><td>'+c(s.h,mm.ds)+'</td><td>'+esc(s.H)+'</td><td>'+c(s.hd,mm.de)+'</td></tr>';
       const mine=evs.filter(e=>e.tren===s.tren&&e.tipo!=='cambio');
-      if(mine.length)h+='<tr class="ev"><td colspan="5">'+mine.map(e=>e.tipo==='demora'?'<span class="tag d">+'+e.min+' min</span>'+esc(e.texto):e.tipo==='suprimido'?'<span class="tag sp">Cancelado</span>'+esc(e.texto):'<span class="tag n">Novedad</span>'+esc(e.texto)).join(' ')+'</td></tr>';
+      if(mine.length)h+='<tr class="ev"><td colspan="5">'+mine.map(e=>e.tipo==='demora'?'<span class="tag d">+'+e.min+' min'+(estTxt(e)?' · '+esc(estTxt(e)):'')+'</span>'+esc(e.texto):e.tipo==='recupero'?'<span class="tag g">Recuperó '+e.min+' min'+(estTxt(e)?' · '+esc(estTxt(e)):'')+'</span>'+esc(e.texto):e.tipo==='suprimido'?'<span class="tag sp">Cancelado</span>'+esc(e.texto):'<span class="tag n">Novedad</span>'+esc(e.texto)).join(' ')+'</td></tr>';
     });
-    h+='</table></div><div class="mu" style="margin-top:8px">Tocá el número de tren para ver las estaciones y los horarios.</div>';
+    h+='</table></div><div class="mu" style="margin-top:8px">Tocá el número de tren para ver las estaciones y los horarios. <span class="pj">P</span> = viajás como pasajero.</div>';
   }
   if(dg.cam)h+='<div class="mu" style="margin-top:8px">Cambio: '+(dg.cam.diag?'diagrama '+dg.cam.diag:'franco')+(dg.cam.texto?' · '+esc(dg.cam.texto):'')+'</div>';
   $('#dia').innerHTML=h;
   const n=$('#novs');
   n.innerHTML='<h3>📋 Novedades del día</h3>'+(evs.length?evs.map(e=>{
-    const t=e.tipo==='demora'?'⏱ Demora +'+e.min+' min · tren '+esc(e.tren)+(e.arrastra?' (y siguientes)':''):
+    const t=e.tipo==='demora'?'⏱ Demora +'+e.min+' min · tren '+esc(e.tren)+(estTxt(e)?' '+esc(estTxt(e)):'')+(e.arrastra?' (y siguientes)':''):
+      e.tipo==='recupero'?'✅ Recuperó '+e.min+' min · tren '+esc(e.tren)+(estTxt(e)?' '+esc(estTxt(e)):''):
       e.tipo==='cambio'?'🔁 Cambio de servicio → '+(e.diag?'diagrama '+e.diag:'franco'):
       e.tipo==='suprimido'?'🚫 Tren '+esc(e.tren)+' cancelado':'📝 Novedad'+(e.tren?' · tren '+esc(e.tren):'');
     return '<div class="nov"><div>'+t+(e.texto?'<br>'+esc(e.texto):'')+'<br><small>'+esc(e.hora||'')+'</small></div><button class="x" data-del="'+e.id+'" aria-label="Borrar">✕</button></div>';}).join(''):'<div class="mu">Sin novedades cargadas para este día.</div>');
@@ -296,21 +257,30 @@ function abrirReg(t){
   regTipo=t;
   const dg=diagramaPara(fecha), dat=red().diagramas[dg.num]&&red().diagramas[dg.num][tipoDia(fecha)];
   const trenes=dat&&!dat.franco?dat.serv.filter(s=>s.tren):[];
-  if((t==='demora'||t==='suprimido')&&!trenes.length){alert('Este día no tenés trenes en el diagrama. Usá «Novedad».');return}
-  $('#regT').textContent={demora:'⏱ Registrar demora',cambio:'🔁 Cambio de servicio',suprimido:'🚫 Tren cancelado',novedad:'📝 Nueva novedad'}[t];
+  if((t==='demora'||t==='recupero'||t==='suprimido')&&!trenes.length){alert('Este día no tenés trenes en el diagrama. Usá «Novedad».');return}
+  $('#regT').textContent={demora:'⏱ Registrar demora',recupero:'✅ Recuperó demora',cambio:'🔁 Cambio de servicio',suprimido:'🚫 Tren cancelado',novedad:'📝 Nueva novedad'}[t];
   $('#rTren').innerHTML=(t==='novedad'?'<option value="">(general, sin tren)</option>':'')+trenes.map(s=>'<option>'+esc(s.tren)+'</option>').join('');
   $('#fTren').classList.toggle('hidden',t==='cambio'||(t==='novedad'&&!trenes.length));
-  $('#fMin').classList.toggle('hidden',t!=='demora');
+  $('#fMin').classList.toggle('hidden',t!=='demora'&&t!=='recupero');
+  $('#fEst').classList.toggle('hidden',t!=='demora'&&t!=='recupero');
+  $('#lEst').textContent=t==='recupero'?'¿En qué estación lo recuperó?':'¿En qué estación aparece la demora?';$('#fMin label').textContent=t==='recupero'?'Minutos recuperados':'Minutos de demora';$('#rArr').parentElement.classList.toggle('hidden',t==='recupero');
   $('#fDiag').classList.toggle('hidden',t!=='cambio');
   const ids=Object.keys(red().diagramas);
   $('#rDiag').innerHTML='<option value="0">FRANCO</option>'+ids.map(i=>'<option value="'+i+'"'+(+i===dg.num?' selected':'')+'>'+esc(etiqDiag(red(),i))+'</option>').join('');
   $('#rTxt').value='';$('#rMin').value='';
+  llenarEst();
   $('#shReg').classList.remove('hidden');
 }
+function llenarEst(){
+  const t=$('#rTren').value, par=t?paradasDe(t):null, rec=regTipo==='recupero';
+  $('#rEst').innerHTML=par?par.map(x=>'<option value="'+esc(x[0])+'">'+esc(x[0])+' ('+x[1]+')</option>').join(''):'<option value="">Desde la salida</option><option value="*fin">Al llegar</option>';
+  $('#rEst').value=par?par[rec?par.length-1:0][0]:(rec?'*fin':'');
+}
+$('#rTren').onchange=llenarEst;
 function guardarReg(){
   const e={id:Date.now(),fecha:key(fecha),tipo:regTipo,texto:$('#rTxt').value.trim(),hora:new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})};
   if(regTipo!=='cambio'&&!$('#fTren').classList.contains('hidden'))e.tren=$('#rTren').value;
-  if(regTipo==='demora'){e.min=parseInt($('#rMin').value);if(!(e.min>0))return alert('Poné los minutos de demora.');e.arrastra=$('#rArr').checked}
+  if(regTipo==='demora'||regTipo==='recupero'){e.min=parseInt($('#rMin').value);if(!(e.min>0))return alert('Poné los minutos.');if(regTipo==='demora')e.arrastra=$('#rArr').checked;e.est=$('#rEst').value}
   if(regTipo==='cambio'){e.diag=parseInt($('#rDiag').value);e.red=cfg.red}
   if(regTipo==='novedad'&&!e.texto&&!e.tren)return alert('Escribí la novedad.');
   log.push(e);save();$('#shReg').classList.add('hidden');render();
@@ -359,28 +329,17 @@ function revisarCfg(){
   if(DB[rr]){$('#cRed').value=rr;llenarCfg()}
   alert('Cambiaron los diagramas y tu elección anterior ya no existe. Elegí tu diagrama de nuevo.');
 }
-async function importar(f){
-  const msg=$('#iMsg');msg.textContent='Leyendo…';
-  try{
-    if(typeof XLSX==='undefined')await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=()=>no(new Error('Sin internet para cargar el lector de Excel.'));document.head.appendChild(s)});
-    const r=parseGuardas(XLSX,new Uint8Array(await f.arrayBuffer()));
-    const n=Object.keys(r.diagramas).length;if(!n)throw new Error('No encontré diagramas en ese archivo.');
-    DB[$('#iRed').value]=r;ls.set(K('db'),DB);ls.set(K('dbver'),PERFIL.version);msg.textContent='✓ Cargados '+n+' diagramas.';llenarCfg();revisarCfg();
-  }catch(e){msg.textContent='⚠️ '+e.message}
-}
 /* ---- eventos ---- */
 $('#bPrev').onclick=()=>{fecha.setDate(fecha.getDate()-1);render()};
 $('#bNext').onclick=()=>{fecha.setDate(fecha.getDate()+1);render()};
 $('#bHoy').onclick=()=>{fecha=pk(key(new Date()));render()};
 $('#fPick').onchange=e=>{if(e.target.value){fecha=pk(e.target.value);render()}};
 $('#bFer').onclick=()=>{const k=key(fecha);fer=fer.includes(k)?fer.filter(x=>x!==k):fer.concat(k);save();render()};
-$('#aDem').onclick=()=>abrirReg('demora');$('#aCam').onclick=()=>abrirReg('cambio');
+$('#aDem').onclick=()=>abrirReg('demora');$('#aRec').onclick=()=>abrirReg('recupero');$('#aCam').onclick=()=>abrirReg('cambio');
 $('#aSup').onclick=()=>abrirReg('suprimido');$('#aNov').onclick=()=>abrirReg('novedad');
 $('#rNo').onclick=()=>$('#shReg').classList.add('hidden');$('#rOk').onclick=guardarReg;
 $('#bCfg').onclick=abrirCfg;$('#cNo').onclick=()=>{if(cfg)$('#shCfg').classList.add('hidden')};$('#cOk').onclick=guardarCfg;
 $('#cRed').onchange=llenarCfg;$('#cSel').onchange=tog;$('#cFranco').onchange=()=>{$('#cPrim').value=(+$('#cFranco').value+1)%7};$('#cPrim').onchange=()=>{$('#cFranco').value=(+$('#cPrim').value+6)%7};
-$('#iFile').onchange=e=>{if(e.target.files[0])importar(e.target.files[0])};
-$('#iReset').onclick=()=>{if(confirm('¿Volver a los diagramas originales?')){ls.del(K('db'));DB=JSON.parse(JSON.stringify(DEFAULT));llenarCfg();revisarCfg()}};
 $('#novs').onclick=e=>{const b=e.target.closest('[data-del]');if(b&&confirm('¿Borrar este registro?')){log=log.filter(x=>x.id!=b.dataset.del);save();render()}};
 ['shReg','shCfg'].forEach(i=>$('#'+i).addEventListener('click',e=>{if(e.target.id===i&&(i==='shReg'||cfg))e.target.classList.add('hidden')}));
 let ip=null;
@@ -394,7 +353,7 @@ $('#inCopy').onclick=()=>copiar(APP_URL,$('#inMsg'),'Link copiado. Pegalo donde 
 $('#inShare').onclick=()=>compartir({title:'Mis Diagramas',text:'Mis Diagramas (guardas)',url:APP_URL},$('#inMsg'),'Link copiado. Pegalo donde quieras.');
 $('#bFb').onclick=()=>$('#shFb').classList.remove('hidden');
 $('#fbNo').onclick=()=>$('#shFb').classList.add('hidden');
-function descEv(e){return e.tipo==='demora'?'Demora +'+e.min+' min · tren '+e.tren+(e.arrastra?' (y siguientes)':''):e.tipo==='cambio'?'Cambio de servicio → '+(e.diag?'diagrama '+e.diag:'franco'):e.tipo==='suprimido'?'Tren '+e.tren+' cancelado':'Novedad'+(e.tren?' · tren '+e.tren:'')}
+function descEv(e){return e.tipo==='recupero'?'Recuperó '+e.min+' min · tren '+e.tren+(estTxt(e)?' '+estTxt(e):''):e.tipo==='demora'?'Demora +'+e.min+' min · tren '+e.tren+(estTxt(e)?' '+estTxt(e):'')+(e.arrastra?' (y siguientes)':''):e.tipo==='cambio'?'Cambio de servicio → '+(e.diag?'diagrama '+e.diag:'franco'):e.tipo==='suprimido'?'Tren '+e.tren+' cancelado':'Novedad'+(e.tren?' · tren '+e.tren:'')}
 function historialTxt(){
   return [...new Set(log.map(e=>e.fecha))].sort().reverse().map(f=>pk(f).toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'\n'+log.filter(e=>e.fecha===f).map(e=>'- '+descEv(e)+(e.texto?' — '+e.texto:'')+(e.hora?' ['+e.hora+']':'')).join('\n')).join('\n\n');
 }
@@ -403,23 +362,26 @@ $('#hisNo').onclick=()=>$('#shHis').classList.add('hidden');
 $('#hisCopy').onclick=()=>{const t=historialTxt();if(t)copiar('Mis Diagramas · Historial de novedades\n\n'+t,$('#hisMsg'),'Copiado. Pegalo en una nota o un mensaje.');else $('#hisMsg').textContent='No hay nada para copiar.'};
 $('#hisShare').onclick=()=>{const t=historialTxt();if(t)compartir({title:'Historial de novedades',text:'Mis Diagramas · Historial de novedades\n\n'+t},$('#hisMsg'),'Copiado. Pegalo en una nota o un mensaje.');else $('#hisMsg').textContent='No hay nada para compartir.'};
 ['shFb','shInst','shHis','shIt'].forEach(i=>$('#'+i).addEventListener('click',e=>{if(e.target.id===i)e.target.classList.add('hidden')}));
-if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('#bInst').classList.add('hidden');
-$('#iExp').onclick=()=>{const b=new Blob([JSON.stringify(DB)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(PERFIL&&PERFIL.archivo)||'diagramas.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone){$('#bInst').textContent='📤 Compartir la app con compañeros';$('#bInst').classList.add('s');$('#inPasos').classList.add('hidden');$('#shInst h3').textContent='📤 Compartir la app'}
 let DEM={}, ITIN={};
 async function cargarIt(){
   const f=PERFIL&&PERFIL.itinerarios&&cfg&&PERFIL.itinerarios[cfg.red];
-  if(!f)return null;
-  if(ITIN[f]===undefined){try{ITIN[f]=await (await fetch('data/'+f)).json()}catch(e){ITIN[f]=null}}
-  return ITIN[f];
+  if(!f)return {err:cfg&&cfg.red==='diesel'?'Todavía no hay itinerarios cargados para el servicio diésel.':'Falta el dato de itinerarios en data/catalogo.json (puede haber quedado una versión vieja).'};
+  if(!ITIN[f]){try{const r=await fetch('data/'+f);if(!r.ok)throw 0;ITIN[f]=await r.json()}catch(e){return {err:'No se pudo cargar data/'+f+'. Revisá que esté subido en esa carpeta con ese nombre.'}}}
+  return {it:ITIN[f]};
 }
 async function abrirIt(t){
-  const n=String(t).replace(/\D/g,''), td=tipoDia(fecha), m=DEM[t]||0;
+  const n=String(t).replace(/\D/g,''), td=tipoDia(fecha), dd=DEM[t]||{ds:0,de:0}, pas=/^P/i.test(t);
   $('#itT').textContent='Tren '+t;$('#itB').innerHTML='<div class="mu">Cargando…</div>';$('#shIt').classList.remove('hidden');
-  const it=await cargarIt(), r=it&&it.dias[td]&&it.dias[td][n];
+  const q=await cargarIt();
+  if(q.err){$('#itB').innerHTML='<div class="mu">'+esc(q.err)+'</div>';return}
+  const it=q.it, r=it.dias[td]&&it.dias[td][n];
   if(!r){$('#itB').innerHTML='<div class="mu">No hay itinerario cargado para este tren ('+TD[td]+').</div>';return}
-  const ahora=new Date().getHours()*60+new Date().getMinutes(), prox=key(new Date())===key(fecha)?r.findIndex(p=>toMin(p[1])+m>=ahora):-1;
-  $('#itT').textContent='Tren '+t+' · '+r[0][0]+' → '+r[r.length-1][0];
-  $('#itB').innerHTML=(m?'<div class="mu" style="margin-bottom:6px">Con demora de +'+m+' min</div>':'')+r.map((p,i)=>'<div class="est'+(i===prox?' prox':'')+(i===0||i===r.length-1?' ext':'')+'"><span>'+esc(p[0])+'</span><b>'+(m?'<span class="dem">'+fmt(toMin(p[1])+m)+'</span>':p[1])+'</b></div>').join('')+'<div class="mu" style="margin-top:8px">Cuadro horario vigente desde el '+esc(it.vigencia)+'.</div>';
+  const dl=(p,i)=>dd.arr&&dd.arr.length===r.length?dd.arr[i]:(i===r.length-1?dd.de:dd.ds);
+  const ahora=new Date().getHours()*60+new Date().getMinutes(), prox=key(new Date())===key(fecha)?r.findIndex((p,i)=>toMin(p[1])+dl(p,i)>=ahora):-1;
+  $('#itT').textContent='Tren '+t.replace(/^P/i,'')+' · '+r[0][0]+' → '+r[r.length-1][0];
+  const aviso=(pas?'<div class="mu" style="margin-bottom:6px"><span class="pj">P</span> Viajás como pasajero en este tren.</div>':'')+(Math.max(0,...(dd.arr||[0]))?'<div class="mu" style="margin-bottom:6px">Demora en este tren: hasta +'+Math.max(...dd.arr)+' min · llega con +'+dd.de+' min</div>':'');
+  $('#itB').innerHTML=aviso+r.map((p,i)=>{const d=dl(p,i);return '<div class="est'+(i===prox?' prox':'')+(i===0||i===r.length-1?' ext':'')+'"><span>'+esc(p[0])+'</span><b>'+(d?'<span class="dem">'+fmt(toMin(p[1])+d)+'</span>':p[1])+'</b></div>'}).join('')+'<div class="mu" style="margin-top:8px">Cuadro horario vigente desde el '+esc(it.vigencia)+'.</div>';
 }
 $('#dia').onclick=e=>{const a=e.target.closest('a.tr');if(a)abrirIt(a.dataset.t)};
 $('#itNo').onclick=()=>$('#shIt').classList.add('hidden');
@@ -428,12 +390,13 @@ async function cargarPerfil(p){
   $('#dia').innerHTML='<div class="mu">Cargando…</div>';$('#novs').innerHTML='';
   try{DEFAULT=await (await fetch('data/'+p.archivo)).json()}catch(e){$('#dia').innerHTML='<div class="franco d">No pude cargar los diagramas. Abrí la app con internet al menos una vez.</div>';return}
   const g=n=>{const v=ls.get(K(n));return v!=null?v:(p.legacy?ls.get('gd_'+n):null)};
-  const imp=g('db'), ver=ls.get(K('dbver'));
-  DB=(imp&&(ver===p.version||(p.legacy&&ver==null&&!ls.get(K('db')))))?imp:JSON.parse(JSON.stringify(DEFAULT));
+  DB=JSON.parse(JSON.stringify(DEFAULT));
   cfg=g('cfg');log=g('log')||[];
+  $('#cRed').innerHTML=Object.keys(DB).map(k=>'<option value="'+k+'">'+(k==='diesel'?'Diésel (jornada 7 hs)':'Eléctrico (jornada 6 hs)')+'</option>').join('');
   $('#perfilTxt').textContent=p.linea+' · '+p.cabecera+' · '+p.rol;
   $('#vigTxt').textContent=p.vigencia?'Diagramas vigentes: '+p.vigencia:'';
-  Object.values(p.itinerarios||{}).forEach(f=>fetch('data/'+f).catch(()=>{}));
+  $('#xlsxDl').innerHTML=p.xlsx?Object.entries(p.xlsx).map(([k,f])=>'<a class="bt" style="margin-bottom:8px" href="data/'+f+'" download>⬇️ '+(k==='diesel'?'Diésel':'Eléctrico')+' (.xlsx)</a>').join(''):'<div class="mu">No hay archivos de Excel para este grupo.</div>';
+  Object.values(p.itinerarios||{}).forEach(f=>fetch('data/'+f).then(r=>r.json()).then(j=>{ITIN[f]=j;if(cfg)render()}).catch(()=>{}));
   if(cfg&&!DB[cfg.red])cfg=null;
   if(cfg)revisarCfg();else abrirCfg();
 }

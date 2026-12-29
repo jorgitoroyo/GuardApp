@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Herramienta del desarrollador · Diagramas</title>
+<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;padding:16px;background:#f0f2f5;color:#0f172a}
+.c{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+button{background:#0786c6;color:#fff;border:0;border-radius:12px;padding:11px 14px;font:inherit;font-weight:600;cursor:pointer}
+input,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;margin:4px 0 10px}
+label{font-weight:600;font-size:.9rem}.m{color:#64748b;font-size:.85rem}code,pre{background:#e2e8f0;border-radius:8px;padding:2px 6px;font-size:.8rem;white-space:pre-wrap;word-break:break-all}</style></head>
+<body>
+<div class="c" id="lock"><h2>🔒 Herramienta del desarrollador</h2><label>Código de acceso</label><input type="password" id="cod" autocomplete="off"><button id="ok">Entrar</button><div class="m" id="err"></div></div>
+<div id="app" hidden>
+ <div class="c"><h2>🛠 Convertir diagramas (xlsx → json)</h2>
+  <div class="m">Todo se procesa en tu navegador: no se sube ni se publica nada. Publicar es subir el .json a la carpeta <code>data</code> del repositorio.</div>
+  <label>Línea</label><input id="linea" value="Mitre"><label>Cabecera</label><input id="cab" placeholder="Victoria"><label>Rol</label><input id="rol" placeholder="Guarda o Conductor">
+  <label>Vigencia (se muestra en la app)</label><input id="vig" placeholder="Abril 2026">
+  <label>Excel eléctrico</label><input type="file" id="fe" accept=".xlsx"><label>Excel diésel</label><input type="file" id="fd" accept=".xlsx">
+  <div id="res"></div><button id="dl" disabled>⬇️ Descargar .json</button>
+  <p class="m">Después agregá esta entrada en <code>data/catalogo.json</code> (y sacá <code>"pronto": true</code> si ya estaba como próximamente):</p><pre id="snip"></pre>
+ </div>
+ <div class="c"><h3>Cambiar el código de acceso</h3><input id="nuevo" placeholder="Código nuevo"><div class="m">Reemplazá en <code>admin.html</code> la línea <code>const HASH=...</code> por:</div><pre id="hash"></pre>
+  <div class="m">Aviso: el código solo evita que lo use cualquiera por casualidad. Lo que realmente protege los diagramas es que nadie puede publicar cambios sin acceso a tu repositorio de GitHub.</div></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const HASH='072ae951ddd814e35ed3ff375a90411eaed17063c58fd3541709ed7811995d5d';
+const $=i=>document.getElementById(i);
+function parseGuardas(XLSX, buf){
+  const wb = XLSX.read(buf,{type:'array',cellDates:true});
+  const ws = wb.Sheets[wb.SheetNames[0]];
+  const rng = XLSX.utils.decode_range(ws['!ref']);
+  const get=(r,c)=>{const x=ws[XLSX.utils.encode_cell({r:r-1,c:c-1})];return x?x.v:undefined;};
+  const hm=v=>{
+    if(v==null||v==='')return null;
+    if(v instanceof Date){return String(v.getUTCHours()).padStart(2,'0')+':'+String(v.getUTCMinutes()).padStart(2,'0');}
+    if(typeof v==='number'&&v>=0&&v<1.5){const m=Math.round(v*1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
+    if(typeof v==='string'&&/^\d{1,2}:\d{2}/.test(v.trim()))return v.trim().slice(0,5).padStart(5,'0');
+    return null;
+  };
+  const txt=v=>typeof v==='string'?v.trim():'';
+  const TITULOS=/^(LUNES A VIERNES.*|S[AÁ]BADOS?( H[AÁ]BILES)?|DOMINGOS( Y FERIADOS)?|JORNADAS? .*|SERVICIOS? .*|FIJOS|DESCANSO\/FRANCO|VIGENCIA.*|TREN|D|H|HORA|SERVICIO)$/i;
+  const heads=[];
+  for(let r=1;r<=rng.e.r+1;r++) if(get(r,2)==='TREN'&&get(r,3)==='D') heads.push(r-1);
+  // etiquetas de grupo (columna A)
+  const grupos=[];
+  for(let r=1;r<=rng.e.r+1;r++){const a=txt(get(r,1));const m=a.match(/^(FIJOS|ROTATIVOS)\s+(\d+)\s*-\s*(\d+)/i);
+    if(m)grupos.push({tipo:m[1].toUpperCase()==='FIJOS'?'fijo':'rotativo',desde:+m[2],hasta:+m[3],fila:r});}
+  const cols=[['lv',2],['sab',8],['dom',14]];
+  const out={};
+  heads.forEach((h,i)=>{
+    const fin=(heads[i+1]||rng.e.r+4)-3;
+    let id=get(h,1); let etiqueta='';
+    if(typeof id!=='number'){etiqueta=txt(id);id=get(h,5);}
+    if(typeof id!=='number'||id>=1000){return;}
+    const d={etiqueta};
+    cols.forEach(([k,c0])=>{
+      const ent=hm(get(h,c0)), sal=hm(get(h,c0+4));
+      const serv=[]; let franco=false, nota=null, ultimaFila=-9;
+      for(let r=h+2;r<=fin;r++){
+        if(get(r,2)==='NOTA')break;
+        const tren=get(r,c0);
+        const D=txt(get(r,c0+1)),H=txt(get(r,c0+3));
+        const t1=hm(get(r,c0+2)),t2=hm(get(r,c0+4));
+        if(tren!=null&&tren!==''&&(typeof tren==='number'||/^[A-Z]*\d+$/i.test(String(tren).trim()))){
+          serv.push({tren:String(typeof tren==='number'?Math.round(tren):tren).trim(),D,h:t1,H,hd:t2});nota=null;
+        } else {
+          const ts=[get(r,c0),get(r,c0+1),get(r,c0+2),get(r,c0+3),get(r,c0+4)].filter(v=>typeof v==='string').map(s=>s.trim()).filter(s=>s&&!TITULOS.test(s));
+          if(!ts.length)continue;
+          const s=ts.join(' ');
+          if(/^FRANCO$/i.test(s)){franco=true;continue;}
+          if(nota&&r-ultimaFila===1){nota.nota+=' '+s;}
+          else{nota={nota:s};serv.push(nota);}
+          ultimaFila=r;
+        }
+      }
+      d[k]={ent,sal,franco:franco||(!ent&&!serv.length),serv};
+    });
+    out[id]=d;
+  });
+  // grupos que realmente contienen diagramas
+  const g=grupos.map(x=>({tipo:x.tipo,desde:x.desde,hasta:x.hasta})).filter(x=>Object.keys(out).some(k=>k>=x.desde&&k<=x.hasta));
+  return {grupos:g,diagramas:out};
+}
+
+
+
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+$('ok').onclick=async()=>{if(await sha($('cod').value)===HASH){$('lock').hidden=true;$('app').hidden=false}else $('err').textContent='Código incorrecto.'};
+$('cod').onkeydown=e=>{if(e.key==='Enter')$('ok').click()};
+$('nuevo').oninput=async()=>{$('hash').textContent=$('nuevo').value?"const HASH='"+await sha($('nuevo').value)+"';":''};
+const R={};
+const slug=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const nom={electrico:'Eléctrico',diesel:'Diésel'};
+async function leer(red,f){
+  try{R[red]=parseGuardas(XLSX,new Uint8Array(await f.arrayBuffer()))}catch(e){delete R[red];$('res').innerHTML+='<p>⚠️ '+nom[red]+': '+e.message+'</p>'}
+  resumen();
+}
+function resumen(){
+  $('res').innerHTML=Object.keys(R).map(k=>{const r=R[k],ids=Object.keys(r.diagramas).map(Number),en=g=>ids.filter(i=>i>=g.desde&&i<=g.hasta).length;
+    const sin=ids.filter(i=>!r.grupos.some(g=>i>=g.desde&&i<=g.hasta));
+    const vacios=ids.filter(i=>['lv','sab','dom'].every(d=>!r.diagramas[i][d].serv.length&&!r.diagramas[i][d].franco));
+    return '<p><b>'+nom[k]+'</b>: '+ids.length+' diagramas ('+ids[0]+' a '+ids[ids.length-1]+')<br>'+r.grupos.map(g=>(g.tipo==='fijo'?'Fijos ':'Rotativos ')+g.desde+'-'+g.hasta+' ('+en(g)+')').join(' · ')+(sin.length?'<br>Sin grupo (órdenes): '+sin.join(', '):'')+(vacios.length?'<br>⚠️ Sin servicios: '+vacios.join(', '):'')+'</p>';}).join('');
+  $('dl').disabled=!Object.keys(R).length;
+  const id=slug([$('linea').value,$('cab').value,$('rol').value].join(' '));
+  $('snip').textContent=JSON.stringify({id,linea:$('linea').value,cabecera:$('cab').value,rol:$('rol').value,archivo:id+'.json',version:new Date().toISOString().slice(0,7),vigencia:$('vig').value},null,1);
+}
+['linea','cab','rol','vig'].forEach(i=>$(i).oninput=resumen);
+$('fe').onchange=e=>e.target.files[0]&&leer('electrico',e.target.files[0]);
+$('fd').onchange=e=>e.target.files[0]&&leer('diesel',e.target.files[0]);
+$('dl').onclick=()=>{const id=slug([$('linea').value,$('cab').value,$('rol').value].join(' '))||'diagramas',a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(R)],{type:'application/json'}));a.download=id+'.json';document.body.appendChild(a);a.click();a.remove()};
+</script></body></html>
