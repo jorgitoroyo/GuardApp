@@ -11,6 +11,10 @@
    "legacy": true,
    "itinerarios": {
     "electrico": "itin-mitre-electrico.json"
+   },
+   "xlsx": {
+    "electrico": "xlsx/GuardasELECTRICO.xlsx",
+    "diesel": "xlsx/GuardasDIESEL.xlsx"
    }
   },
   {
